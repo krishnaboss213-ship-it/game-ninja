@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game • Party & Solo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Confetti canvas for celebrations -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-wrapper">
+
+        <!-- ================= LOBBY / SETUP SCREEN ================= -->
+        <section id="lobby-screen" class="view-panel">
+            <header class="lobby-header">
+                <div class="logo-badge">🎯</div>
+                <h1>Number Guessing Game</h1>
+                <p class="lobby-subtitle">Play solo or pass & play with up to 6 friends!</p>
+            </header>
+
+            <div class="card lobby-card">
+                <!-- Mode Toggle -->
+                <div class="setup-group">
+                    <label class="setup-label">Game Mode</label>
+                    <div class="mode-toggle-group">
+                        <button type="button" class="mode-btn" data-gamemode="solo">
+                            <span class="mode-icon">👤</span>
+                            <span>Solo Practice</span>
+                        </button>
+                        <button type="button" class="mode-btn active" data-gamemode="multi">
+                            <span class="mode-icon">👥</span>
+                            <span>Pass & Play (2–6 Players)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Player Count Selection -->
+                <div id="player-count-group" class="setup-group">
+                    <label class="setup-label">How Many Players?</label>
+                    <div class="player-count-pills">
+                        <button type="button" class="count-pill" data-count="2">2 Players</button>
+                        <button type="button" class="count-pill active" data-count="3">3 Players</button>
+                        <button type="button" class="count-pill" data-count="4">4 Players</button>
+                        <button type="button" class="count-pill" data-count="5">5 Players</button>
+                        <button type="button" class="count-pill" data-count="6">6 Players</button>
+                    </div>
+                </div>
+
+                <!-- Player Names Input Grid -->
+                <div id="player-names-group" class="setup-group">
+                    <label class="setup-label">Enter Player Names</label>
+                    <div id="player-inputs-container" class="player-inputs-grid">
+                        <!-- Injected via JavaScript based on player count -->
+                    </div>
+                </div>
+
+                <!-- Difficulty Selector -->
+                <div class="setup-group">
+                    <label class="setup-label">Select Difficulty</label>
+                    <div class="diff-options-grid">
+                        <label class="diff-card">
+                            <input type="radio" name="difficulty" value="easy">
+                            <div class="diff-card-content">
+                                <span class="diff-name">🟢 Easy</span>
+                                <span class="diff-range">1 to 50</span>
+                                <span class="diff-desc">10 total attempts</span>
+                            </div>
+                        </label>
+                        <label class="diff-card">
+                            <input type="radio" name="difficulty" value="medium" checked>
+                            <div class="diff-card-content">
+                                <span class="diff-name">🟡 Medium</span>
+                                <span class="diff-range">1 to 100</span>
+                                <span class="diff-desc">7 total attempts</span>
+                            </div>
+                        </label>
+                        <label class="diff-card">
+                            <input type="radio" name="difficulty" value="hard">
+                            <div class="diff-card-content">
+                                <span class="diff-name">🔴 Hard</span>
+                                <span class="diff-range">1 to 200</span>
+                                <span class="diff-desc">6 total attempts</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Start Button -->
+                <button type="button" id="start-game-btn" class="btn btn-primary btn-large">
+                    <span>🚀 START GAME</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= ACTIVE GAME SCREEN ================= -->
+        <section id="game-screen" class="view-panel hidden">
+            <!-- Game Top Nav -->
+            <header class="game-nav">
+                <div class="nav-left">
+                    <button id="leave-game-btn" class="btn-text" title="Back to Setup">← Setup</button>
+                    <span id="round-indicator" class="round-badge">Round 1</span>
+                </div>
+                <div class="nav-right">
+                    <button id="sound-btn" class="icon-btn" title="Toggle Sound">🔊</button>
+                    <button id="restart-round-btn" class="icon-btn" title="Restart Round">🔄</button>
+                </div>
+            </header>
+
+            <!-- Players Scoreboard -->
+            <div id="players-scoreboard" class="players-grid">
+                <!-- Injected via JavaScript -->
+            </div>
+
+            <!-- Main Interactive Game Arena -->
+            <main class="card game-arena-card">
+                <!-- Active Turn Banner -->
+                <div id="active-turn-banner" class="turn-banner">
+                    <span id="active-player-avatar" class="active-avatar">🦊</span>
+                    <div class="turn-text-wrap">
+                        <h2 id="active-player-title">Alex's Turn</h2>
+                        <span id="turn-subtitle">Enter your guess below!</span>
+                    </div>
+                    <div class="turn-attempts-box">
+                        <span class="attempts-sub">Tries Left</span>
+                        <strong id="round-attempts-left">7</strong>
+                    </div>
+                </div>
+
+                <!-- Visual Range Bar -->
+                <div class="range-box">
+                    <div class="range-labels">
+                        <span id="range-min-label" class="bound-tag">1</span>
+                        <span id="range-help-text">Search Range: <strong id="range-current-span">1 – 100</strong></span>
+                        <span id="range-max-label" class="bound-tag">100</span>
+                    </div>
+                    <div class="range-track">
+                        <div id="range-progress-bar" class="range-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Feedback Message Box -->
+                <div id="message-box" class="message-banner info">
+                    Take your first guess between 1 and 100!
+                </div>
+
+                <!-- Guess Form -->
+                <form id="guess-form" class="guess-form" onsubmit="return false;">
+                    <div class="guess-input-group">
+                        <input 
+                            type="number" 
+                            id="guess-input" 
+                            class="guess-input" 
+                            placeholder="Enter number..." 
+                            min="1" 
+                            max="100" 
+                            autocomplete="off" 
+                            required
+                        >
+                        <button type="submit" id="submit-guess-btn" class="btn btn-primary submit-btn">
+                            Guess!
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Clue / Hint Button -->
+                <div class="hint-wrapper">
+                    <button type="button" id="hint-btn" class="btn btn-subtle">
+                        💡 Need a Hint?
+                    </button>
+                    <div id="hint-display" class="hint-callout hidden"></div>
+                </div>
+
+                <!-- Guess History Feed -->
+                <div class="history-block">
+                    <div class="history-top">
+                        <span class="history-heading">Round Guesses</span>
+                        <span id="history-badge" class="history-count">0 guesses</span>
+                    </div>
+                    <div id="history-feed" class="history-feed">
+                        <span class="no-history-text">No guesses yet. First player, step up!</span>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- ================= VICTORY & ROUND MODAL ================= -->
+        <div id="round-modal" class="modal-backdrop hidden">
+            <div class="modal-card">
+                <div id="modal-celebration-icon" class="modal-icon">🏆</div>
+                <h2 id="modal-heading">Round Won!</h2>
+                <p id="modal-subheading">Alex found the secret number 42!</p>
+
+                <!-- Match Leaderboard -->
+                <div class="modal-leaderboard-wrap">
+                    <h3>Current Standings</h3>
+                    <div id="modal-leaderboard" class="modal-leaderboard">
+                        <!-- Injected via JavaScript -->
+                    </div>
+                </div>
+
+                <div class="modal-btn-row">
+                    <button type="button" id="modal-next-round-btn" class="btn btn-primary">
+                        Next Round →
+                    </button>
+                    <button type="button" id="modal-finish-match-btn" class="btn btn-subtle">
+                        Back to Setup
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="app-footer">
+            <p>Pass & Play Number Guessing Game • Built with HTML, CSS & Vanilla JS</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="confetti.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
